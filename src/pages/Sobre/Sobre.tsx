@@ -1,34 +1,26 @@
-import { useEffect, useRef } from 'react';
-import Typed from 'typed.js';
 import styles from './sobre.module.scss';
 
 export default function Sobre() {
-  const el = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    const typed = new Typed(el.current, {
-      strings: [`Duas primas unidas pela paixão inabalável pelo mundo fitness! Acreditamos genuinamente que a autoestima e a confiança têm o poder de transformar mulheres, elevando sua força e fazendo-as sentirem-se ainda mais potentes em sua rotina e objetivos.
-        Mais do que vestir, começamos este projeto com um grande propósito: criar uma comunidade real e acolhedora! É por isso que, dia após dia, estamos construindo a nossa tropa com muito carinho, conexão e parceria.
-        A Tô fiT existe há 1 ano e meio e segue firme como uma marca que preza, acima de tudo, pela transparência, respeito e ética em cada detalhe. Nossos valores são profundamente fundamentados em uma comunicação aberta e humanizada, na excelência e qualidade dos nossos produtos, e no compromisso de caminhar lado a lado com cada mulher que escolhe fazer parte da nossa história.`],
-      typeSpeed: 15,
-      backSpeed: 20,
-      loop: false,
-      showCursor: false,
-    });
-    
-    return () => {
-      typed.destroy();
-    };
-  }, []);
-
   return (
-    <main className={styles.stmain}>
-      <h2>
-        Quem somos nós?
-        <span ref={el} />
-      </h2>
+    <main id="main-content" tabIndex={-1} className={styles.stmain}>
+      <article className={styles.textos}>
+        <h2>Quem somos nós?</h2>
 
-      <p ref={el} className={styles.stp} />
+        <p>
+          Somos duas primas unidas pela paixão por movimento, estilo e bem-estar. A <strong>Tô fiT</strong> nasceu do desejo de transformar o guarda-roupa fitness em sinônimo de liberdade, sustentação e autoestima.
+        </p>
+
+        <p>
+          Criamos peças que acompanham seu ritmo diário — do treino mais intenso ao descanso merecido. Com modelagens exclusivas que atendem do <strong>Slim ao Plus Size</strong>, priorizamos tecidos que abraçam o corpo sem marcar ou apertar.
+        </p>
+      </article>
+
+      <img
+        src="https://res.cloudinary.com/cguwf6ce/image/upload/v1793724717/vktwcfn2gxx6fqon3uve.jpg"
+        alt="Duas mulheres sorridentes, primas e fundadoras da marca Tô fiT, posando juntas vestindo conjuntos de moda fitness da coleção"
+        className={styles.jpgsobre}
+        loading="lazy"
+      />
     </main>
   );
 }

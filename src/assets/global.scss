@@ -8,9 +8,44 @@
     text-decoration: none;
 }
 
-body {
+html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #0d0d0d;
+  color: #ffffff;
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+  min-height: 100vh;
+}
+
+// Estilos de acessibilidade e leitor de tela
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 code {
@@ -34,84 +69,88 @@ $tablet: 1024px;
 }
 
 @mixin card-produto {
-  background: #111111;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.2s ease;
   font-family: 'Nunito', sans-serif;
-
-  &:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.25);
-  }
 
   .tag {
     position: absolute;
     top: 12px;
     left: 12px;
-    background: #ffffff;
-    color: #000000;
-    font-size: 0.75rem;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    font-size: 0.72rem;
     font-weight: 800;
     text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 50px;
+    padding: 3px 8px;
+    border-radius: 4px;
     z-index: 1;
   }
 
   .foto {
     width: 100%;
-    height: 320px;
-    object-fit: cover;
+    height: 380px;
+    object-fit: contain;
+    object-position: center;
     display: block;
+    border-radius: 4px;
+    background: #141414;
+    transition: transform 0.35s ease;
 
     @include mobile {
-      height: 260px;
+      height: 300px;
     }
   }
 
+  &:hover .foto {
+    transform: scale(1.03);
+  }
+
   .conteudo {
-    padding: 20px;
+    padding: 14px 0 0 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     flex-grow: 1;
 
     .categoria {
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       color: #888888;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .titulo {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      line-height: 1.35;
     }
 
     .precos {
       margin-top: auto;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
 
       .precoAntigo {
-        font-size: 0.85rem;
-        color: #666666;
+        font-size: 0.8rem;
+        color: #a1a1aa; // Contraste ajustado para conformidade com WCAG AA (7.5:1 em fundo escuro)
         text-decoration: line-through;
       }
 
       .preco {
-        font-size: 1.1rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: #ffffff;
       }
@@ -119,19 +158,21 @@ $tablet: 1024px;
 
     .botao {
       width: 100%;
-      background: #ffffff;
-      color: #000000;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       padding: 10px 0;
       border-radius: 50px;
       text-decoration: none;
       text-align: center;
-      transition: background-color 0.2s ease, transform 0.2s ease;
+      transition: all 0.2s ease;
 
       &:hover {
-        background-color: #e5e5e5;
-        transform: scale(1.02);
+        background-color: #ffffff;
+        color: #000000;
+        border-color: #ffffff;
       }
     }
   }

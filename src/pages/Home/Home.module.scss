@@ -31,26 +31,51 @@
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     z-index: 10; 
+    background: rgba(0, 0, 0, 0.45);
+    padding: 6px 14px;
+    border-radius: 30px;
+    backdrop-filter: blur(4px);
 
     @include mobile {
       bottom: 12px; 
       gap: 8px;
+      padding: 4px 10px;
+    }
+
+    .carouselControlBtn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: #ffffff;
+      }
     }
 
     .bolinha {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.4);
       border: 1px solid rgba(0, 0, 0, 0.2);
       cursor: pointer;
+      padding: 0;
       transition: all 0.3s ease;
 
       @include mobile {
-        width: 10px;
-        height: 10px;
+        width: 11px;
+        height: 11px;
       }
       
       &.ativa {
@@ -58,44 +83,505 @@
         transform: scale(1.25);
         box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
       }
+
+      &:focus-visible {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+      }
     }
   }
 }
 
-.tituloSecao {
-  text-align: center;
-  color: #ffffff;
-  font-family: 'Nunito', sans-serif;
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin: 50px 0 30px 0;
+// Seção Compre por Categoria (Inspirada no design de referência)
+.secaoComprePorCategoria {
+  max-width: 1240px;
+  margin: 48px auto 16px auto;
+  padding: 0 24px;
 
   @include mobile {
-    font-size: 1.35rem;
-    margin: 32px 0 18px 0;
+    margin: 28px auto 12px auto;
+    padding: 0 16px;
+  }
+
+  .cabecalhoCategoriaHome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+
+    .tituloCompreCategoria {
+      display: flex;
+      align-items: center;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+
+      @include mobile {
+        font-size: 1.15rem;
+      }
+    }
+
+    .controlesCarrossel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .btnSetaCarrossel {
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #ffffff;
+          color: #000000;
+          border-color: #ffffff;
+          transform: scale(1.05);
+        }
+
+        &:focus-visible {
+          outline: 2px solid #ffffff;
+          outline-offset: 2px;
+        }
+
+        @include mobile {
+          width: 34px;
+          height: 34px;
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+
+  .navCategoriasHome {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+
+    .listaCardsCategoria {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 8px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .itemCardCategoria {
+        flex: 0 0 200px;
+        scroll-snap-align: start;
+
+        @include tablet {
+          flex: 0 0 175px;
+        }
+
+        @include mobile {
+          flex: 0 0 150px;
+        }
+
+        .linkCardCategoria {
+          text-decoration: none;
+          color: inherit;
+          display: block;
+
+          .figuraCategoria {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+
+            .fotoCategoria {
+              width: 100%;
+              height: 280px;
+              object-fit: cover;
+              border-radius: 4px;
+              display: block;
+              transition: transform 0.35s ease, filter 0.35s ease;
+
+              @include tablet {
+                height: 240px;
+              }
+
+              @include mobile {
+                height: 200px;
+              }
+            }
+
+            .placeholderCategoria {
+              width: 100%;
+              height: 280px;
+              border-radius: 4px;
+              background: #141414;
+              border: 1px dashed rgba(255, 255, 255, 0.2);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 16px;
+              text-align: center;
+              transition: border-color 0.2s ease, background-color 0.2s ease;
+
+              @include tablet {
+                height: 240px;
+              }
+
+              @include mobile {
+                height: 200px;
+              }
+
+              .placeholderTexto {
+                font-family: 'Nunito', sans-serif;
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: #888888;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              }
+            }
+
+            .legendaCategoria {
+              margin-top: 10px;
+              font-family: 'Nunito', sans-serif;
+              font-size: 0.85rem;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              color: #ffffff;
+              transition: color 0.2s ease;
+
+              @include mobile {
+                font-size: 0.75rem;
+              }
+            }
+
+            &:hover {
+              .fotoCategoria {
+                transform: scale(1.04);
+                filter: brightness(1.08);
+              }
+
+              .placeholderCategoria {
+                border-color: #ffffff;
+                background: #1c1c1c;
+
+                .placeholderTexto {
+                  color: #ffffff;
+                }
+              }
+
+              .legendaCategoria {
+                color: #e5e5e5;
+                text-decoration: underline;
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }
 
-.vitrine {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+.secaoNovidades {
   max-width: 1100px;
-  margin: 0 auto;
+  margin: 50px auto 0 auto;
   padding: 0 20px;
 
-  @include tablet {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+  @include mobile {
+    margin: 32px auto 0 auto;
+    padding: 0 16px;
   }
 
-  @include mobile {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 0 16px; 
+  .cabecalhoSecaoNovidades {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+
+    .tituloSecao {
+      text-align: left;
+      color: #ffffff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0;
+
+      @include mobile {
+        font-size: 1.35rem;
+      }
+    }
+
+    .controlesCarrossel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .btnSetaCarrossel {
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #ffffff;
+          color: #000000;
+          border-color: #ffffff;
+          transform: scale(1.05);
+        }
+
+        &:focus-visible {
+          outline: 2px solid #ffffff;
+          outline-offset: 2px;
+        }
+
+        @include mobile {
+          width: 34px;
+          height: 34px;
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+
+  .vitrine {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 12px 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      flex: 0 0 calc((100% - 48px) / 3); // 3 produtos visíveis com precisão no desktop
+      min-width: 280px;
+      scroll-snap-align: start;
+
+      @include tablet {
+        flex: 0 0 calc((100% - 20px) / 2); // 2 produtos visíveis no tablet
+        min-width: 240px;
+      }
+
+      @include mobile {
+        flex: 0 0 85%; // 1 produto + prévia do próximo para incentivar o toque
+        min-width: 250px;
+      }
+    }
   }
 }
 
 .card {
-  @include card-produto;
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: 'Nunito', sans-serif;
+
+  .fotoContainer {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #141414;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    @include tablet {
+      height: 350px;
+    }
+
+    @include mobile {
+      height: 320px;
+    }
+
+    .linkFoto {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+
+      .foto {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain; // Exibe a imagem 100% inteira sem cortes
+        object-position: center;
+        display: block;
+        transition: transform 0.35s ease;
+      }
+    }
+
+    &:hover .foto {
+      transform: scale(1.03);
+    }
+
+    // Botões Flutuantes no canto inferior direito da foto (DLK style)
+    .acoesFlutuantes {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 5;
+
+      .btnAcaoCard {
+        background: #ffffff;
+        color: #000000;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #000000;
+          color: #ffffff;
+          border-color: #ffffff;
+          transform: scale(1.08);
+        }
+
+        &:focus-visible {
+          outline: 2px solid #ffffff;
+        }
+      }
+    }
+  }
+
+  .conteudo {
+    padding: 12px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+
+    .skuTexto {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #888888;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .titulo {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 4px 0;
+
+      a {
+        color: #ffffff;
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .precoAntigo {
+      font-size: 0.8rem;
+      color: #a1a1aa; // WCAG AA Compliance
+      text-decoration: line-through;
+      margin-bottom: 2px;
+    }
+
+    .precosLinha {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+
+      .preco {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .tagPix {
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+      }
+    }
+
+    .parcelamento {
+      font-size: 0.78rem;
+      color: #888888;
+      margin: 0 0 10px 0;
+    }
+
+    .tamanhosDisponiveis {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+
+      .tamPill {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50px;
+        padding: 0 8px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #ffffff;
+          color: #000000;
+          border-color: #ffffff;
+        }
+      }
+    }
+  }
 }

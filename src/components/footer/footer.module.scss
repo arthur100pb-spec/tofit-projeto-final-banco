@@ -1,0 +1,366 @@
+@use '../../assets/global.scss' as *;
+
+.rodape {
+  background-color: #070707;
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: auto;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 24px 40px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1.1fr;
+  gap: 32px;
+
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px 24px;
+    padding: 48px 20px 32px;
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 36px 16px 24px;
+  }
+}
+
+// Coluna 1: Marca
+.colunaMarca {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .logoFooter {
+    font-family: 'Text Me One', sans-serif;
+    font-size: 2.2rem;
+    margin: 0;
+
+    a {
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+      transition: color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: #ffffff;
+      }
+    }
+  }
+
+  .slogan {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    max-width: 200px;
+
+    strong {
+      color: #ffffff;
+    }
+  }
+
+  .redesSociais {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+
+    .tituloRedes {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      max-width: 150px;
+    }
+
+    .iconesRedes {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      .socialLink {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+        font-size: 1.15rem;
+        text-decoration: none;
+        transition: all 0.25s ease;
+
+        &:hover {
+          background-color: #ffffff;
+          color: #080808;
+          border-color: #ffffff;
+          transform: translateY(-2px);
+        }
+
+        &:focus-visible {
+          outline: 2px solid #ffffff;
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+}
+
+// Colunas Institucional e Políticas
+.colunaLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .tituloColuna {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin: 0;
+    position: relative;
+    padding-bottom: 8px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 2px;
+    }
+  }
+
+  .listaLinks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    li a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s ease, transform 0.2s ease;
+      display: inline-block;
+
+      &:hover,
+      &:focus-visible {
+        color: #ffffff;
+        transform: translateX(3px);
+      }
+    }
+  }
+}
+
+// Coluna de Horários e Contato
+.colunaContato {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .tituloColuna {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin: 0;
+    position: relative;
+    padding-bottom: 8px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 2px;
+    }
+  }
+
+  .infoBloco {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .infoItem {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.5;
+
+      .infoIcon {
+        font-size: 1.1rem;
+        color: #ffffff;
+        margin-top: 3px;
+        flex-shrink: 0;
+      }
+
+      strong {
+        color: #ffffff;
+      }
+
+      .contatoLink {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+          color: #ffffff;
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}
+
+// Coluna de Pagamentos
+.colunaPagamento {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .tituloColuna {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin: 0;
+    position: relative;
+    padding-bottom: 8px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 2px;
+    }
+  }
+
+  .pagamentosLista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .pagamentoItem {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 14px;
+      transition: border-color 0.2s ease;
+
+      &:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .pagamentoIconPix {
+        font-size: 1.4rem;
+        color: #32d74b;
+        flex-shrink: 0;
+      }
+
+      .pagamentoIconCard {
+        font-size: 1.3rem;
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .pagamentoTexto {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        strong {
+          font-size: 0.92rem;
+          color: #ffffff;
+        }
+
+        span {
+          font-size: 0.78rem;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .tagDesconto {
+          color: #32d74b;
+          font-weight: 700;
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+
+  .seloSeguranca {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 4px;
+
+    svg {
+      color: #ffffff;
+      font-size: 1rem;
+    }
+  }
+}
+
+// Barra Inferior de Copyright
+.barraInferior {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #040404;
+  padding: 18px 24px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+
+  .barraInferiorContainer {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    @include mobile {
+      flex-direction: column;
+      text-align: center;
+      gap: 6px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .creditos strong {
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+}

@@ -1,0 +1,33 @@
+.skipLinksNav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100000;
+  pointer-events: none;
+}
+
+.skipLink {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  background-color: #ffffff;
+  color: #000000;
+  padding: 12px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  border: 3px solid #ff007f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  text-decoration: none;
+  z-index: 100001;
+  pointer-events: auto;
+  transition: top 0.2s ease;
+
+  &:focus,
+  &:focus-visible {
+    top: 16px;
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+  }
+}

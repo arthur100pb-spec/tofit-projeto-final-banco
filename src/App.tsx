@@ -1,24 +1,63 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Header } from './components/header/Header';
 import { Home } from './pages/Home/Home';
-import Login  from './pages/Login/Login';
+import Login from './pages/Login/Login';
 import Trocas from './pages/Trocas/Trocas';
 import Sobre from './pages/Sobre/Sobre';
+import { Categorias } from './pages/Categorias/Categoria';
+import { Produtos } from './pages/Produtos/produtos';
+import { Footer } from './components/footer/Footer';
+import { VoiceReaderProvider } from './context/VoiceReaderContext';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { FavoritesProvider } from './context/FavoritesContext';
+import { SkipLinks } from './components/accessibility/SkipLinks';
+import { RouteAnnouncer } from './components/accessibility/RouteAnnouncer';
+import { VoiceReaderWidget } from './components/voiceReader/VoiceReaderWidget';
+import { AccessibilityModal } from './components/accessibility/AccessibilityModal';
+import { CartDrawer } from './components/cart/CartDrawer';
+import { FavoritesDrawer } from './components/favorites/FavoritesDrawer';
 
 export function App() {
   return (
-    <div>
-    <BrowserRouter>
-      <Header />
+    <VoiceReaderProvider>
+      <AuthProvider>
+        <CartProvider>
+          <FavoritesProvider>
+            <BrowserRouter>
+              {/* Links de salto para navegação rápida por teclado e leitores de tela */}
+              <SkipLinks />
 
-      <Routes>
-        <Route path='/' element={<Home />}></Route>
-        <Route path='/login' element={<Login />}></Route>
-        <Route path='/Trocas' element={<Trocas />}></Route>
-        <Route path='/Sobre' element={<Sobre />}></Route>
-      </Routes>
+              {/* Anunciador dinâmico de troca de rotas para tecnologia assistiva */}
+              <RouteAnnouncer />
 
-    </BrowserRouter>
-    </div>
-  )
+              {/* Cabeçalho principal */}
+              <Header />
+
+              {/* Rotas das páginas */}
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/Trocas" element={<Trocas />} />
+                <Route path="/Sobre" element={<Sobre />} />
+                <Route path="/produto/:id" element={<Produtos />} />
+                <Route path="/categorias" element={<Categorias />} />
+                <Route path="/categorias/:categoria" element={<Categorias />} />
+                <Route path="/categorias/:linha/:categoria" element={<Categorias />} />
+              </Routes>
+              <Footer />
+
+              {/* Menus Suspensos / Gavetas Globais */}
+              <CartDrawer />
+              <FavoritesDrawer />
+
+              {/* Ferramentas de Acessibilidade */}
+              <VoiceReaderWidget />
+              <AccessibilityModal />
+            </BrowserRouter>
+          </FavoritesProvider>
+        </CartProvider>
+      </AuthProvider>
+    </VoiceReaderProvider>
+  );
 }

@@ -102,7 +102,7 @@
     }
 
     &::placeholder {
-      color: rgba(255, 255, 255, 0.4);
+      color: rgba(255, 255, 255, 0.65); // WCAG AA Compliance
     }
 
     &:focus {
@@ -111,10 +111,92 @@
     }
   }
 
-  .bttn {
-    margin-top: 10px;
+  .fieldsetForm {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .campoGrupo {
+    margin-bottom: 16px;
     width: 100%;
-    padding: 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .perfilCard {
+    text-align: center;
+  }
+
+  .perfilTitulo {
+    margin-bottom: 12px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .perfilDescricao {
+    color: #94a3b8;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .perfilDestaque {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .perfilCpf {
+    font-size: 0.85rem;
+    color: #a1a1aa;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .perfilBotoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .bttnLink {
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .bttnLogout {
+    background: transparent !important;
+    border: 1px solid #ef4444 !important;
+    color: #ef4444 !important;
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #ffffff !important;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+
+    @include mobile {
+      gap: 8px;
+    }
+  }
+
+  .bttn {
+    width: 100%;
+    padding: 14px 10px;
     background: #ffffff;
     color: #000000;
     border: none;
@@ -125,11 +207,20 @@
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+
+    // Quando estiver dentro de .actions (lado a lado), divide o espaço igualmente (50%)
+    .actions & {
+      flex: 1;
+    }
 
     @include mobile {
-      padding: 13px;
-      font-size: 15px;
-      margin-top: 6px;
+      padding: 12px 6px;
+      font-size: 13px;
     }
 
     &:hover {
