@@ -183,6 +183,143 @@ app.get('/api/products', async (_req, res) => {
   res.json({ products: result.rows });
 });
 
+const adminProductSchema = z.object({
+  id: z.string().trim().min(2).max(100),
+  sku: z.string().trim().min(2).max(60),
+  title: z.string().trim().min(2).max(180),
+  description: z.string().trim().min(2).max(2000),
+  categorySlug: z.string().trim().min(2).max(100),
+  categoryName: z.string().trim().min(2).max(120),
+  line: z.enum(['slim', 'plus']),
+  priceCents: z.number().int().min(0),
+  oldPriceCents: z.number().int().min(0).nullable().optional(),
+  imageUrl: z.string().url().max(2000),
+  active: z.boolean().default(true),
+  variants: z.array(z.object({
+    size: z.string().trim().min(1).max(30),
+    color: z.string().trim().min(1).max(80),
+    stock: z.number().int().min(0).max(100000),
+  })).min(1).max(100),
+});
+
+async function saveAdminProduct(productId, payload, isNew) {
+  const data = adminProductSchema.parse({ ...payload, id: productId || payload.id });
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO categories(slug,name) VALUES($1,$2)
+       ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name`,
+      [data.categorySlug, data.categoryName],
+    );
+    if (isNew) {
+      await client.query(
+        `INSERT INTO products(id,sku,title,description,category_slug,line,price_cents,old_price_cents,image_url,active)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [data.id, data.sku, data.title, data.description, data.categorySlug, data.line,
+          data.priceCents, data.oldPriceCents ?? null, data.imageUrl, data.active],
+      );
+    } else {
+      const updated = await client.query(
+        `UPDATE products SET sku=$2,title=$3,description=$4,category_slug=$5,line=$6,
+         price_cents=$7,old_price_cents=$8,image_url=$9,active=$10,updated_at=NOW()
+         WHERE id=$1 RETURNING id`,
+        [data.id, data.sku, data.title, data.description, data.categorySlug, data.line,
+          data.priceCents, data.oldPriceCents ?? null, data.imageUrl, data.active],
+      );
+      if (!updated.rows[0]) throw Object.assign(new Error('Produto não encontrado.'), { status: 404 });
+      await client.query('DELETE FROM product_variants WHERE product_id=$1', [data.id]);
+    }
+    for (const variant of data.variants) {
+      await client.query(
+        `INSERT INTO product_variants(id,product_id,size,color,stock) VALUES($1,$2,$3,$4,$5)`,
+        [`${data.id}:${variant.size}:${variant.color}`, data.id, variant.size, variant.color, variant.stock],
+      );
+    }
+    await client.query('COMMIT');
+    return data.id;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+app.get('/api/admin/products', requireAuth, requireAdmin, async (_req, res) => {
+  const result = await getPool().query(`
+    SELECT p.*,c.name AS category_name,
+      COALESCE(JSON_AGG(JSON_BUILD_OBJECT('size',v.size,'color',v.color,'stock',v.stock)
+        ORDER BY v.size) FILTER (WHERE v.id IS NOT NULL),'[]') AS variants
+    FROM products p JOIN categories c ON c.slug=p.category_slug
+    LEFT JOIN product_variants v ON v.product_id=p.id
+    GROUP BY p.id,c.name ORDER BY p.created_at`);
+  res.json({ products: result.rows });
+});
+
+app.post('/api/admin/products', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = await saveAdminProduct(null, req.body, true);
+    res.status(201).json({ id });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'ID, SKU ou variação já cadastrada.' });
+    throw error;
+  }
+});
+
+app.put('/api/admin/products/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = await saveAdminProduct(req.params.id, req.body, false);
+    res.json({ id });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'SKU ou variação já cadastrada.' });
+    throw error;
+  }
+});
+
+app.delete('/api/admin/products/:id', requireAuth, requireAdmin, async (req, res) => {
+  const result = await getPool().query(
+    'UPDATE products SET active=FALSE,updated_at=NOW() WHERE id=$1 RETURNING id',
+    [req.params.id],
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: 'Produto não encontrado.' });
+  res.status(204).end();
+});
+
+const categorySchema = z.object({
+  slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9-]+$/),
+  name: z.string().trim().min(2).max(120),
+});
+
+app.get('/api/admin/categories', requireAuth, requireAdmin, async (_req, res) => {
+  const result = await getPool().query('SELECT slug,name FROM categories ORDER BY name');
+  res.json({ categories: result.rows });
+});
+
+app.post('/api/admin/categories', requireAuth, requireAdmin, async (req, res) => {
+  const data = categorySchema.parse(req.body);
+  await getPool().query('INSERT INTO categories(slug,name) VALUES($1,$2)', [data.slug, data.name]);
+  res.status(201).json(data);
+});
+
+app.put('/api/admin/categories/:slug', requireAuth, requireAdmin, async (req, res) => {
+  const name = z.string().trim().min(2).max(120).parse(req.body?.name);
+  const result = await getPool().query('UPDATE categories SET name=$2 WHERE slug=$1 RETURNING slug,name', [req.params.slug, name]);
+  if (!result.rows[0]) return res.status(404).json({ error: 'Categoria não encontrada.' });
+  res.json(result.rows[0]);
+});
+
+app.delete('/api/admin/categories/:slug', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const result = await getPool().query('DELETE FROM categories WHERE slug=$1 RETURNING slug', [req.params.slug]);
+    if (!result.rows[0]) return res.status(404).json({ error: 'Categoria não encontrada.' });
+    res.status(204).end();
+  } catch (error) {
+    if (error.code === '23503') return res.status(409).json({ error: 'A categoria possui produtos e não pode ser excluída.' });
+    throw error;
+  }
+});
+
 app.get('/api/favorites', requireAuth, async (req, res) => {
   const result = await getPool().query(
     `SELECT p.id,p.title AS titulo,('R$ ' || REPLACE(TO_CHAR(p.price_cents/100.0,'FM999990D00'),'.',',')) AS preco,
@@ -317,6 +454,19 @@ app.get('/api/orders', requireAuth, async (req, res) => {
      FROM orders o LEFT JOIN payments p ON p.order_id=o.id WHERE o.user_id=$1 ORDER BY o.created_at DESC`,
     [req.auth.userId],
   );
+  res.json({ orders: result.rows });
+});
+
+app.get('/api/admin/orders', requireAuth, requireAdmin, async (_req, res) => {
+  const result = await getPool().query(`
+    SELECT o.id,o.status,o.subtotal_cents,o.discount_cents,o.shipping_cents,o.total_cents,
+      o.created_at,u.name AS customer_name,u.email AS customer_email,
+      p.id AS payment_id,p.status AS payment_status,p.method,p.due_at,p.paid_at,
+      COALESCE(JSON_AGG(JSON_BUILD_OBJECT('title',i.title,'size',i.size,'quantity',i.quantity,
+        'unitPriceCents',i.unit_price_cents) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL),'[]') AS items
+    FROM orders o JOIN users u ON u.id=o.user_id
+    LEFT JOIN payments p ON p.order_id=o.id LEFT JOIN order_items i ON i.order_id=o.id
+    GROUP BY o.id,u.name,u.email,p.id ORDER BY o.created_at DESC`);
   res.json({ orders: result.rows });
 });
 

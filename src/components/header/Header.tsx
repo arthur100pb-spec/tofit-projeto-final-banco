@@ -291,6 +291,16 @@ export function Header() {
                   <div className={styles.userNameText}>
                     Olá, <strong>{user?.nome}</strong>
                   </div>
+                  {user?.role === 'admin' && (
+                    <Link
+                      to="/admin"
+                      className={styles.dropdownItem}
+                      onClick={() => setIsUserDropdownOpen(false)}
+                      role="menuitem"
+                    >
+                      <span>Painel administrativo</span>
+                    </Link>
+                  )}
                   <button
                     type="button"
                     className={styles.dropdownItem}

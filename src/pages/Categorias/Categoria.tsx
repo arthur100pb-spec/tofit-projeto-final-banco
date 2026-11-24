@@ -2,11 +2,11 @@ import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import styles from './categorias.module.scss';
 import {
-  produtosCatalogo,
   ProdutoItem,
   normalizarSlug,
   normalizarLinha,
 } from '../../data/produtosData';
+import { useCatalog } from '../../context/CatalogContext';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
@@ -23,6 +23,7 @@ import {
 
 export function Categorias() {
   const { linha, categoria } = useParams<{ linha?: string; categoria?: string }>();
+  const { produtos: produtosCatalogo } = useCatalog();
 
   // Contextos globais da Tô fiT
   const { addToCart } = useCart();
@@ -72,14 +73,14 @@ export function Categorias() {
       }
     });
     return Array.from(mapa.values());
-  }, []);
+  }, [produtosCatalogo]);
 
   // Lista de cores disponíveis
   const listaCores = useMemo(() => {
     const coresSet = new Set<string>();
     produtosCatalogo.forEach((p) => p.cores.forEach((c) => coresSet.add(c)));
     return Array.from(coresSet);
-  }, []);
+  }, [produtosCatalogo]);
 
   // Lista de tamanhos baseada na linha (Tamanho Único no Plus)
   const listaTamanhos = useMemo(() => {
@@ -133,7 +134,7 @@ export function Categorias() {
     }
 
     return resultado;
-  }, [linhaAtiva, categoriaAtiva, tamanhoAtivo, compressaoAtiva, corAtiva, faixaPreco, ordenacao]);
+  }, [produtosCatalogo, linhaAtiva, categoriaAtiva, tamanhoAtivo, compressaoAtiva, corAtiva, faixaPreco, ordenacao]);
 
   // Limpar todos os filtros
   const limparFiltros = () => {

@@ -4,7 +4,7 @@ import styles from './produto.module.scss';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
-import { produtosCatalogo } from '../../data/produtosData';
+import { useCatalog } from '../../context/CatalogContext';
 import {
   FaBagShopping,
   FaHeart,
@@ -20,6 +20,7 @@ import {
 
 export function Produtos() {
   const { id } = useParams<{ id: string }>();
+  const { produtos: produtosCatalogo } = useCatalog();
   const [tamanhoSelecionado, setTamanhoSelecionado] = useState('');
   const [avisoTamanho, setAvisoTamanho] = useState(false);
 

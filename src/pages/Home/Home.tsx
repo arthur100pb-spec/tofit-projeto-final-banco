@@ -14,7 +14,8 @@ import {
 import { useFavorites } from '../../context/FavoritesContext';
 import { useCart } from '../../context/CartContext';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
-import { categoriasHomeData, produtosCatalogo, ProdutoItem } from '../../data/produtosData';
+import { categoriasHomeData, ProdutoItem } from '../../data/produtosData';
+import { useCatalog } from '../../context/CatalogContext';
 
 const bannersData = [
   {
@@ -36,6 +37,7 @@ export function Home() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { addToCart } = useCart();
   const { isAccessibilityOpen, speakText } = useVoiceReader();
+  const { produtos: produtosCatalogo } = useCatalog();
   const carrosselCategoriasRef = useRef<HTMLUListElement>(null);
   const carrosselNovidadesRef = useRef<HTMLDivElement>(null);
 

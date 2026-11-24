@@ -17,12 +17,15 @@ import { VoiceReaderWidget } from './components/voiceReader/VoiceReaderWidget';
 import { AccessibilityModal } from './components/accessibility/AccessibilityModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { FavoritesDrawer } from './components/favorites/FavoritesDrawer';
+import { CatalogProvider } from './context/CatalogContext';
+import Admin from './pages/Admin/Admin';
 
 export function App() {
   return (
     <VoiceReaderProvider>
       <AuthProvider>
-        <CartProvider>
+        <CatalogProvider>
+          <CartProvider>
           <FavoritesProvider>
             <BrowserRouter>
               {/* Links de salto para navegação rápida por teclado e leitores de tela */}
@@ -44,6 +47,7 @@ export function App() {
                 <Route path="/categorias" element={<Categorias />} />
                 <Route path="/categorias/:categoria" element={<Categorias />} />
                 <Route path="/categorias/:linha/:categoria" element={<Categorias />} />
+                <Route path="/admin" element={<Admin />} />
               </Routes>
               <Footer />
 
@@ -56,7 +60,8 @@ export function App() {
               <AccessibilityModal />
             </BrowserRouter>
           </FavoritesProvider>
-        </CartProvider>
+          </CartProvider>
+        </CatalogProvider>
       </AuthProvider>
     </VoiceReaderProvider>
   );
