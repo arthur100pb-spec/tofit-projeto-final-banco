@@ -90,7 +90,7 @@ export function Categorias() {
 
   // Filtragem e ordenação dos produtos
   const produtosFiltrados = useMemo(() => {
-    let resultado = produtosCatalogo.filter((p) => {
+    const resultado = produtosCatalogo.filter((p) => {
       // Filtro Linha
       if (linhaAtiva !== 'todas' && p.linha !== linhaAtiva) return false;
 
@@ -468,7 +468,7 @@ export function Categorias() {
                 <select
                   id="select-ordenar"
                   value={ordenacao}
-                  onChange={(e) => setOrdenacao(e.target.value as any)}
+                  onChange={(e) => setOrdenacao(e.target.value as typeof ordenacao)}
                 >
                   <option value="relevancia">Classificar: Lançamentos</option>
                   <option value="menor">Classificar: Menor Preço</option>

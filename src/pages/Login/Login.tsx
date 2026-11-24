@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import styles from './login.module.scss';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
 import { useAuth } from '../../context/AuthContext';
+import { apiRequest } from '../../services/api';
 
 const Login: React.FC = () => {
   const [modoCadastrando, setModoCadastro] = useState(false);
@@ -12,7 +13,7 @@ const Login: React.FC = () => {
   const [cpf, setCpf] = useState('');
   
   const { isAccessibilityOpen, speakText } = useVoiceReader();
-  const { user, isAuthenticated, login, logout } = useAuth();
+  const { user, isAuthenticated, login, logout, isLoading, authError } = useAuth();
   const navigate = useNavigate();
 
   const formatarCpf = (valor: string) => {
@@ -27,11 +28,11 @@ const Login: React.FC = () => {
     setCpf(formatarCpf(e.target.value));
   };
 
-  const handleSubmissao = (e: React.FormEvent) => {
+  const handleSubmissao = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
 
-    const sucesso = login(
+    const sucesso = await login(
       email,
       senha,
       modoCadastrando ? nome : undefined,
@@ -51,12 +52,18 @@ const Login: React.FC = () => {
     }
   };
 
-  const handleEsqueciSenha = () => {
-    if (isAccessibilityOpen) {
-      speakText('Instruções de recuperação de senha foram enviadas para o seu e-mail.');
-    } else {
-      alert('Instruções de recuperação de senha foram enviadas para o seu e-mail.');
+  const handleEsqueciSenha = async () => {
+    if (!email || !email.includes('@')) {
+      alert('Digite seu e-mail antes de solicitar a recuperação.');
+      return;
     }
+    await apiRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }).catch(() => undefined);
+    const message = 'Se o e-mail estiver cadastrado, as instruções de recuperação serão disponibilizadas.';
+    if (isAccessibilityOpen) speakText(message);
+    else alert(message);
   };
 
   // Se o usuário já estiver autenticado, exibe tela amigável
@@ -138,6 +145,12 @@ const Login: React.FC = () => {
             {modoCadastrando ? 'Dados para cadastro na Tô fiT' : 'Credenciais de acesso à conta'}
           </legend>
 
+          {authError && (
+            <p role="alert" aria-live="assertive" style={{ color: '#a40000', fontWeight: 700 }}>
+              {authError}
+            </p>
+          )}
+
           {modoCadastrando && (
             <>
               <div className={styles.campoGrupo}>
@@ -217,8 +230,9 @@ const Login: React.FC = () => {
             type="submit"
             className={styles.bttn}
             aria-label="Concluir e criar conta na Tô fiT"
+            disabled={isLoading}
           >
-            Criar Minha Conta
+            {isLoading ? 'Aguarde...' : 'Criar Minha Conta'}
           </button>
         ) : (
           <div className={styles.actions}>
@@ -226,8 +240,9 @@ const Login: React.FC = () => {
               type="submit"
               className={styles.bttn}
               aria-label="Entrar na minha conta Tô fiT"
+              disabled={isLoading}
             >
-              Entrar
+              {isLoading ? 'Aguarde...' : 'Entrar'}
             </button>
             <button
               type="button"

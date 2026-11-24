@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { FavoriteItem } from '../types/ecommerce';
 import { useAuth } from './AuthContext';
+import { apiRequest } from '../services/api';
 
 interface FavoritesContextType {
   favorites: FavoriteItem[];
@@ -34,6 +35,7 @@ const FavoritesContext = createContext<FavoritesContextType | undefined>(undefin
 export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [remoteReady, setRemoteReady] = useState(false);
 
   // Chave específica de armazenamento por usuário para garantir privacidade
   const storageKey = user?.email ? `tofit_favs_${user.email}` : 'tofit_favs_guest';
@@ -49,14 +51,32 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // Atualiza favoritos quando trocar de usuário (login/logout)
   useEffect(() => {
+    setRemoteReady(false);
     try {
       const key = user?.email ? `tofit_favs_${user.email}` : 'tofit_favs_guest';
       const saved = localStorage.getItem(key);
-      setFavorites(saved ? JSON.parse(saved) : []);
+      const localFavorites: FavoriteItem[] = saved ? JSON.parse(saved) : [];
+      if (!isAuthenticated) {
+        setFavorites(localFavorites);
+        return;
+      }
+      apiRequest<{ favorites: FavoriteItem[] }>('/api/favorites')
+        .then(async (response) => {
+          if (response.favorites.length > 0) setFavorites(response.favorites);
+          else if (localFavorites.length > 0) {
+            setFavorites(localFavorites);
+            await apiRequest<void>('/api/favorites', {
+              method: 'PUT',
+              body: JSON.stringify({ productIds: localFavorites.map((item) => item.id) }),
+            });
+          } else setFavorites([]);
+        })
+        .catch((error) => console.error('Erro ao carregar favoritos:', error))
+        .finally(() => setRemoteReady(true));
     } catch {
       setFavorites([]);
     }
-  }, [user]);
+  }, [user, isAuthenticated]);
 
   // Salva no localStorage
   useEffect(() => {
@@ -66,6 +86,17 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       console.error('Erro ao salvar favoritos no localStorage:', e);
     }
   }, [favorites, storageKey]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !remoteReady) return;
+    const timer = window.setTimeout(() => {
+      apiRequest<void>('/api/favorites', {
+        method: 'PUT',
+        body: JSON.stringify({ productIds: favorites.map((item) => item.id) }),
+      }).catch((error) => console.error('Erro ao sincronizar favoritos:', error));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [favorites, isAuthenticated, remoteReady]);
 
   const openFavorites = () => setIsFavoritesOpen(true);
   const closeFavorites = () => setIsFavoritesOpen(false);

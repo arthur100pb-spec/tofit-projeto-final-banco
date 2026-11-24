@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItem } from '../types/ecommerce';
+import { apiRequest } from '../services/api';
+import { useAuth } from './AuthContext';
 
 interface CartContextType {
   items: CartItem[];
@@ -31,6 +33,8 @@ const CART_STORAGE_KEY = 'tofit_cart_items';
 const COUPON_STORAGE_KEY = 'tofit_cart_coupon';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isAuthenticated } = useAuth();
+  const [remoteReady, setRemoteReady] = useState(false);
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -51,11 +55,50 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      if (!isAuthenticated) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch (e) {
       console.error('Erro ao salvar carrinho no localStorage:', e);
     }
-  }, [items]);
+  }, [items, isAuthenticated]);
+
+  useEffect(() => {
+    setRemoteReady(false);
+    if (!isAuthenticated || !user) {
+      try {
+        const saved = localStorage.getItem(CART_STORAGE_KEY);
+        setItems(saved ? JSON.parse(saved) : []);
+      } catch {
+        setItems([]);
+      }
+      return;
+    }
+
+    apiRequest<{ items: CartItem[] }>('/api/cart')
+      .then(async (response) => {
+        if (response.items.length > 0) setItems(response.items);
+        else if (items.length > 0) {
+          await apiRequest<void>('/api/cart', {
+            method: 'PUT',
+            body: JSON.stringify({ items }),
+          });
+        }
+      })
+      .catch((error) => console.error('Erro ao carregar carrinho:', error))
+      .finally(() => setRemoteReady(true));
+    // A troca do usuário é o gatilho intencional desta hidratação.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !remoteReady) return;
+    const timer = window.setTimeout(() => {
+      apiRequest<void>('/api/cart', {
+        method: 'PUT',
+        body: JSON.stringify({ items }),
+      }).catch((error) => console.error('Erro ao sincronizar carrinho:', error));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [items, isAuthenticated, remoteReady]);
 
   useEffect(() => {
     try {

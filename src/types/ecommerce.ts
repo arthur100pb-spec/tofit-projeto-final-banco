@@ -34,7 +34,24 @@ export interface FavoriteItem {
 }
 
 export interface User {
+  id?: string;
   nome: string;
   email: string;
   cpf?: string;
+  role?: 'customer' | 'admin';
+}
+
+export interface SimulatedPayment {
+  id: string;
+  status: 'pending' | 'paid' | 'cancelled';
+  amount_cents: number;
+  barcode: string;
+  digitable_line: string;
+  due_at: string;
+}
+
+export interface CheckoutResponse {
+  order: { id: string; status: string; totalCents: number };
+  payment: SimulatedPayment;
+  academicNotice: string;
 }

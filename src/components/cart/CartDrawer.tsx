@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useCart } from '../../context/CartContext';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
+import { useAuth } from '../../context/AuthContext';
+import { apiRequest } from '../../services/api';
+import { CheckoutResponse } from '../../types/ecommerce';
 import styles from './cartDrawer.module.scss';
 import {
   FaXmark,
@@ -33,6 +36,7 @@ export const CartDrawer: React.FC = () => {
   } = useCart();
 
   const { isAccessibilityOpen, speakText } = useVoiceReader();
+  const { isAuthenticated } = useAuth();
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{
@@ -41,6 +45,9 @@ export const CartDrawer: React.FC = () => {
   } | null>(null);
 
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [checkout, setCheckout] = useState<CheckoutResponse | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -95,15 +102,33 @@ export const CartDrawer: React.FC = () => {
     }
   };
 
-  const handleCheckoutClick = () => {
-    // Abre a modal explicando os dados prontos para a API de pagamento
+  const handleCheckoutClick = async () => {
+    setCheckout(null);
+    setCheckoutError(null);
     setIsPaymentModalOpen(true);
+    if (!isAuthenticated) {
+      setCheckoutError('Faça login ou crie sua conta antes de finalizar a compra.');
+      return;
+    }
+
+    setIsCheckingOut(true);
+    try {
+      const response = await apiRequest<CheckoutResponse>('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: items.map((item) => ({ id: item.id, tamanho: item.tamanho, quantidade: item.quantidade })),
+          coupon: appliedCoupon,
+        }),
+      });
+      setCheckout(response);
+      clearCart();
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : 'Não foi possível gerar o pedido.');
+    } finally {
+      setIsCheckingOut(false);
+    }
     if (isAccessibilityOpen) {
-      speakText(
-        `Finalização de compra iniciada. Total de R$ ${total
-          .toFixed(2)
-          .replace('.', ',')}. Aguardando integração de pagamento.`
-      );
+      speakText(`Finalização de compra iniciada. Total de R$ ${total.toFixed(2).replace('.', ',')}.`);
     }
   };
 
@@ -355,12 +380,7 @@ export const CartDrawer: React.FC = () => {
         )}
       </aside>
 
-      {/* 
-        ========================================================================
-        ÁREA DE INTEGRAÇÃO DA API DE PAGAMENTO (MERCADO PAGO / STRIPE / HOTMART):
-        Este modal serve como ponto de partida para plugar o endpoint ou SDK.
-        ========================================================================
-      */}
+      {/* Boleto exclusivamente acadêmico, sem comunicação com instituições financeiras. */}
       {isPaymentModalOpen && (
         <div
           className={styles.paymentModalOverlay}
@@ -372,42 +392,24 @@ export const CartDrawer: React.FC = () => {
             className={styles.paymentModal}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>
-              <FaCode aria-hidden="true" /> Pronto para Integrar o Pagamento!
-            </h3>
-            <p>
-              Os dados do pedido já estão formatados e prontos para serem
-              enviados para o seu gateway (Mercado Pago, Stripe, PagBank, Hotmart,
-              etc.):
-            </p>
-
-            <pre className={styles.codeBox}>
-              {JSON.stringify(
-                {
-                  itens: items.map((i) => ({
-                    id: i.id,
-                    titulo: i.titulo,
-                    tamanho: i.tamanho,
-                    quantidade: i.quantidade,
-                    precoUnitario: i.precoNum,
-                  })),
-                  subtotal,
-                  desconto: discountAmount,
-                  frete: shipping,
-                  total,
-                  cupom: appliedCoupon,
-                },
-                null,
-                2
-              )}
-            </pre>
-
-            <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-              💡 <em>Dica do sênior:</em> No arquivo{' '}
-              <code>src/components/cart/CartDrawer.tsx</code>, você pode chamar
-              sua função assíncrona dentro de <code>handleCheckoutClick</code>{' '}
-              para redirecionar o cliente para a URL de pagamento gerada pela sua API.
-            </p>
+            <h3><FaCode aria-hidden="true" /> Pagamento acadêmico</h3>
+            {isCheckingOut && <p role="status">Gerando pedido e boleto fictício...</p>}
+            {checkoutError && <p role="alert" style={{ color: '#fecaca', fontWeight: 700 }}>{checkoutError}</p>}
+            {checkout && (
+              <>
+                <p role="alert" style={{ fontWeight: 800 }}>
+                  {checkout.academicNotice}
+                </p>
+                <p>Pedido: <strong>{checkout.order.id}</strong></p>
+                <p>Vencimento: <strong>{new Date(checkout.payment.due_at).toLocaleDateString('pt-BR')}</strong></p>
+                <p>Valor: <strong>R$ {(checkout.payment.amount_cents / 100).toFixed(2).replace('.', ',')}</strong></p>
+                <p>Linha digitável simulada:</p>
+                <pre className={styles.codeBox}>{checkout.payment.digitable_line}</pre>
+                <p style={{ fontSize: '0.9rem' }}>
+                  Este documento demonstra o fluxo do sistema e não pode ser pago.
+                </p>
+              </>
+            )}
 
             <div className={styles.modalActions}>
               <button
@@ -415,7 +417,7 @@ export const CartDrawer: React.FC = () => {
                 className={styles.closePaymentModalBtn}
                 onClick={() => setIsPaymentModalOpen(false)}
               >
-                Entendido!
+                Fechar
               </button>
             </div>
           </div>
