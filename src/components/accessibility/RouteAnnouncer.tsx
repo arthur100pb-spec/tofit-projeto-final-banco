@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useVoiceReader } from '../../context/VoiceReaderContext';
 
 const routeTitles: Record<string, string> = {
   '/': 'Página Inicial - Tô fiT Moda Fitness',
@@ -12,6 +13,7 @@ const routeTitles: Record<string, string> = {
 export const RouteAnnouncer: React.FC = () => {
   const location = useLocation();
   const [announcement, setAnnouncement] = useState('');
+  const { isAccessibilityOpen, speakText } = useVoiceReader();
 
   useEffect(() => {
     let pageTitle = routeTitles[location.pathname];
@@ -31,6 +33,7 @@ export const RouteAnnouncer: React.FC = () => {
     // Anuncia a página carregada para leitores de tela
     const message = `Página carregada: ${pageTitle.replace(' - Tô fiT Moda Fitness', '')}.`;
     setAnnouncement(message);
+    if (isAccessibilityOpen) speakText(message);
 
     // Limpa após 1 segundo para estar pronto para a próxima navegação
     const timer = setTimeout(() => {
@@ -38,7 +41,7 @@ export const RouteAnnouncer: React.FC = () => {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [location.pathname]);
+  }, [location.pathname, isAccessibilityOpen, speakText]);
 
   return (
     <div
