@@ -95,11 +95,6 @@ export const VoiceReaderProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const speakPage = useCallback(() => {
-    if (isReading) {
-      stopSpeech();
-      return;
-    }
-
     const mainEl = document.getElementById('main-content') || document.querySelector('main');
     if (!mainEl) {
       speakText('Conteúdo principal não encontrado nesta página.');
@@ -130,7 +125,7 @@ export const VoiceReaderProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     fullText = fullText.replace(/\s+/g, ' ').trim();
     speakText(fullText);
-  }, [isReading, speakText, stopSpeech]);
+  }, [speakText]);
 
   const toggleAccessibility = useCallback(() => {
     setIsAccessibilityOpen((prev) => {

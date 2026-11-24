@@ -13,7 +13,7 @@ const routeTitles: Record<string, string> = {
 export const RouteAnnouncer: React.FC = () => {
   const location = useLocation();
   const [announcement, setAnnouncement] = useState('');
-  const { isAccessibilityOpen, speakText } = useVoiceReader();
+  const { isAccessibilityOpen, speakPage } = useVoiceReader();
 
   useEffect(() => {
     let pageTitle = routeTitles[location.pathname];
@@ -33,15 +33,22 @@ export const RouteAnnouncer: React.FC = () => {
     // Anuncia a página carregada para leitores de tela
     const message = `Página carregada: ${pageTitle.replace(' - Tô fiT Moda Fitness', '')}.`;
     setAnnouncement(message);
-    if (isAccessibilityOpen) speakText(message);
+
+    // Aguarda a nova rota renderizar e inicia a leitura completa da página.
+    const autoReadTimer = isAccessibilityOpen
+      ? window.setTimeout(() => speakPage(), 300)
+      : undefined;
 
     // Limpa após 1 segundo para estar pronto para a próxima navegação
     const timer = setTimeout(() => {
       setAnnouncement('');
     }, 1000);
 
-    return () => clearTimeout(timer);
-  }, [location.pathname, isAccessibilityOpen, speakText]);
+    return () => {
+      clearTimeout(timer);
+      if (autoReadTimer) clearTimeout(autoReadTimer);
+    };
+  }, [location.pathname, isAccessibilityOpen, speakPage]);
 
   return (
     <div
