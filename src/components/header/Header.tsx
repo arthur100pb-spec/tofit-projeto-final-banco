@@ -5,8 +5,8 @@ import { useVoiceReader } from '../../context/VoiceReaderContext';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
+import { FaUniversalAccess } from 'react-icons/fa';
 import {
-  FaUniversalAccess,
   FaBars,
   FaXmark,
   FaRightFromBracket,
