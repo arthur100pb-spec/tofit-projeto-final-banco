@@ -544,6 +544,13 @@
     transition: all 0.2s ease;
     flex-shrink: 0;
 
+    .accessIconSvg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex-shrink: 0;
+    }
+
     @include mobile {
       width: 28px;
       height: 28px;
@@ -553,14 +560,14 @@
     &:hover,
     &:focus-visible {
       border-color: #ffffff;
-      color: #000000;
-      background: #ffffff;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
       outline: 2px solid #ffffff;
     }
 
     &.active {
-      background: #ffffff;
-      color: #000000;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       border-color: #ffffff;
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
     }
