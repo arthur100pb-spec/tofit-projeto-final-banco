@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { FaBarcode, FaCreditCard, FaLocationDot, FaPix, FaTruckFast } from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
@@ -49,6 +49,15 @@ export default function Checkout() {
     const days = 3 + Number(form.cep.replace(/\D/g, '').slice(-1)) % 5;
     return `Entrega simulada em ${days} a ${days + 2} dias úteis`;
   }, [deliveryMethod, form.cep]);
+
+  useEffect(() => {
+    if (!user) return;
+    setForm((current) => ({
+      ...current,
+      name: current.name || user.nome,
+      email: current.email || user.email,
+    }));
+  }, [user]);
 
   if (isLoading) return <main id="main-content" className={styles.page}><p>Carregando pagamento...</p></main>;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
@@ -155,7 +164,7 @@ export default function Checkout() {
               <label>CVV<input required inputMode="numeric" autoComplete="cc-csc" value={form.cardCvv} onChange={(e) => update('cardCvv', onlyDigits(e.target.value, 4))} /></label>
               <label>Parcelamento<select value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>{Array.from({ length: 12 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count}x {count <= 3 ? 'sem juros' : 'com juros simulados'}</option>)}</select></label>
             </div>}
-            {paymentMethod === 'boleto' && <label className={styles.dueDate}>Data de vencimento<input required type="date" value={form.dueDate} onChange={(e) => update('dueDate', e.target.value)} /></label>}
+            {paymentMethod === 'boleto' && <label className={styles.dueDate}>Data de vencimento<input required type="date" min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} max={new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)} value={form.dueDate} onChange={(e) => update('dueDate', e.target.value)} /></label>}
             <p className={styles.notice}>Pagamento acadêmico e fictício. Não informe dados de um cartão real.</p>
           </fieldset>
         </div>
