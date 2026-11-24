@@ -386,7 +386,28 @@ app.post('/api/orders', requireAuth, async (req, res) => {
   const data = z.object({
     items: z.array(z.object({ id: z.string(), tamanho: z.string(), quantidade: z.number().int().min(1).max(20) })).min(1).max(100),
     coupon: z.string().nullable().optional(),
+    customer: z.object({
+      name: z.string().trim().min(2).max(140),
+      email: z.string().trim().email().max(255),
+      phone: z.string().regex(/^\d{10,11}$/),
+    }),
+    delivery: z.object({
+      method: z.enum(['delivery', 'pickup']), cep: z.string().max(8).default(''),
+      street: z.string().trim().max(180).default(''), number: z.string().trim().max(30).default(''),
+      complement: z.string().trim().max(120).default(''), neighborhood: z.string().trim().max(100).default(''),
+      city: z.string().trim().max(100).default(''), state: z.string().trim().max(2).default(''),
+      estimate: z.string().trim().max(120),
+    }),
+    payment: z.object({
+      method: z.enum(['pix', 'card', 'boleto']), installments: z.number().int().min(1).max(12).default(1),
+      dueDate: z.string().optional(),
+      card: z.object({ holder: z.string().trim().min(2).max(140), number: z.string().regex(/^\d{13,19}$/), expiry: z.string().trim().min(4).max(7), cvv: z.string().regex(/^\d{3,4}$/) }).optional(),
+    }),
   }).parse(req.body);
+  if (data.delivery.method === 'delivery' && (!/^\d{8}$/.test(data.delivery.cep) || !data.delivery.street || !data.delivery.number || !data.delivery.neighborhood || !data.delivery.city || data.delivery.state.length !== 2)) {
+    return res.status(400).json({ error: 'Preencha o endereço completo para entrega.' });
+  }
+  if (data.payment.method === 'card' && !data.payment.card) return res.status(400).json({ error: 'Preencha os dados do cartão simulado.' });
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
@@ -412,17 +433,35 @@ app.post('/api/orders', requireAuth, async (req, res) => {
       discountPercent = couponResult.rows[0]?.discount_percent || 0;
     }
     const discount = Math.round(subtotal * discountPercent / 100);
-    const shipping = subtotal >= 15000 ? 0 : 1500;
-    const total = subtotal - discount + shipping;
+    const shipping = data.delivery.method === 'pickup' ? 0 : (subtotal >= 15000 ? 0 : 1500);
+    const baseTotal = subtotal - discount + shipping;
+    const paymentAdjustment = data.payment.method === 'pix'
+      ? -Math.round(baseTotal * 0.05)
+      : data.payment.method === 'card' && data.payment.installments > 3
+        ? Math.round(baseTotal * 0.0179 * (data.payment.installments - 3))
+        : 0;
+    const total = Math.max(0, baseTotal + paymentAdjustment);
     const orderId = crypto.randomUUID();
     const paymentId = crypto.randomUUID();
     const digits = Array.from({ length: 44 }, () => crypto.randomInt(0, 10)).join('');
     const digitableLine = `${digits.slice(0,5)}.${digits.slice(5,10)} ${digits.slice(10,15)}.${digits.slice(15,21)} ${digits.slice(21,26)}.${digits.slice(26,32)} ${digits.slice(32,33)} ${digits.slice(33)}`;
+    const paymentMethod = `${data.payment.method === 'card' ? 'cartao' : data.payment.method}_simulado`;
+    const pixCode = data.payment.method === 'pix' ? `PIX-FICTICIO-TOFIT-${orderId}-${total}` : null;
+    const cardLast4 = data.payment.method === 'card' ? data.payment.card.number.slice(-4) : null;
+    const requestedDueDate = data.payment.method === 'boleto' && data.payment.dueDate ? new Date(`${data.payment.dueDate}T23:59:59-03:00`) : null;
+    const maximumDueDate = new Date(Date.now() + 30 * 86400000);
+    const dueDate = requestedDueDate && requestedDueDate > new Date() && requestedDueDate <= maximumDueDate
+      ? requestedDueDate : new Date(Date.now() + 3 * 86400000);
 
     await client.query(
-      `INSERT INTO orders(id,user_id,subtotal_cents,discount_cents,shipping_cents,total_cents,coupon_code)
-       VALUES($1,$2,$3,$4,$5,$6,$7)`,
-      [orderId, req.auth.userId, subtotal, discount, shipping, total, coupon],
+      `INSERT INTO orders(id,user_id,subtotal_cents,discount_cents,shipping_cents,total_cents,coupon_code,
+       payment_adjustment_cents,customer_phone,postal_code,address_line,address_number,address_complement,
+       neighborhood,city,state,delivery_method,delivery_estimate)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+      [orderId, req.auth.userId, subtotal, discount, shipping, total, coupon, paymentAdjustment,
+        data.customer.phone, data.delivery.cep || null, data.delivery.street || null, data.delivery.number || null,
+        data.delivery.complement || null, data.delivery.neighborhood || null, data.delivery.city || null,
+        data.delivery.state || null, data.delivery.method, data.delivery.estimate],
     );
     for (const item of orderItems) {
       await client.query(
@@ -432,14 +471,22 @@ app.post('/api/orders', requireAuth, async (req, res) => {
       await client.query('UPDATE product_variants SET stock=stock-$1 WHERE product_id=$2 AND size=$3', [item.quantidade, item.id, item.tamanho]);
     }
     const payment = await client.query(
-      `INSERT INTO payments(id,order_id,amount_cents,barcode,digitable_line,due_at)
-       VALUES($1,$2,$3,$4,$5,NOW() + INTERVAL '3 days')
-       RETURNING id,status,amount_cents,barcode,digitable_line,due_at`,
-      [paymentId, orderId, total, digits, digitableLine],
+      `INSERT INTO payments(id,order_id,method,amount_cents,barcode,digitable_line,due_at,installment_count,fee_cents,pix_code,card_last4)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       RETURNING id,status,method,amount_cents,barcode,digitable_line,due_at,installment_count,fee_cents,pix_code,card_last4`,
+      [paymentId, orderId, paymentMethod, total, digits, digitableLine, dueDate,
+        data.payment.method === 'card' ? data.payment.installments : 1,
+        Math.max(0, paymentAdjustment), pixCode, cardLast4],
     );
     await client.query('DELETE FROM cart_items WHERE user_id=$1', [req.auth.userId]);
     await client.query('COMMIT');
-    res.status(201).json({ order: { id: orderId, status: 'pending', totalCents: total }, payment: payment.rows[0], academicNotice: 'BOLETO FICTÍCIO — SEM VALOR FINANCEIRO.' });
+    res.status(201).json({
+      order: { id: orderId, status: 'pending', subtotalCents: subtotal, discountCents: discount,
+        shippingCents: shipping, paymentAdjustmentCents: paymentAdjustment, totalCents: total,
+        deliveryEstimate: data.delivery.estimate },
+      payment: payment.rows[0],
+      academicNotice: 'PAGAMENTO FICTÍCIO — SEM VALOR FINANCEIRO.',
+    });
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
@@ -460,6 +507,7 @@ app.get('/api/orders', requireAuth, async (req, res) => {
 app.get('/api/admin/orders', requireAuth, requireAdmin, async (_req, res) => {
   const result = await getPool().query(`
     SELECT o.id,o.status,o.subtotal_cents,o.discount_cents,o.shipping_cents,o.total_cents,
+      o.payment_adjustment_cents,o.delivery_method,o.delivery_estimate,o.customer_phone,o.city,o.state,
       o.created_at,u.name AS customer_name,u.email AS customer_email,
       p.id AS payment_id,p.status AS payment_status,p.method,p.due_at,p.paid_at,
       COALESCE(JSON_AGG(JSON_BUILD_OBJECT('title',i.title,'size',i.size,'quantity',i.quantity,

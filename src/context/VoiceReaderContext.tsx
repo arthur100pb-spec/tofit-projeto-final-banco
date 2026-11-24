@@ -109,7 +109,7 @@ export const VoiceReaderProvider: React.FC<{ children: React.ReactNode }> = ({ c
     let fullText = `Você está na página: ${pageTitle}. `;
 
     const textNodes: string[] = [];
-    const elements = clone.querySelectorAll('h1, h2, h3, p, summary, .card, article');
+    const elements = clone.querySelectorAll('h1, h2, h3, p, summary, label, legend, button, a, dt, dd, li');
 
     if (elements.length > 0) {
       elements.forEach((el) => {

@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useVoiceReader } from '../../context/VoiceReaderContext';
 import { useAuth } from '../../context/AuthContext';
-import { apiRequest } from '../../services/api';
-import { CheckoutResponse } from '../../types/ecommerce';
 import styles from './cartDrawer.module.scss';
 import {
   FaXmark,
@@ -14,7 +13,6 @@ import {
   FaTag,
   FaCreditCard,
   FaTruckFast,
-  FaCode,
 } from 'react-icons/fa6';
 
 export const CartDrawer: React.FC = () => {
@@ -37,17 +35,13 @@ export const CartDrawer: React.FC = () => {
 
   const { isAccessibilityOpen, speakText } = useVoiceReader();
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{
     success?: boolean;
     message?: string;
   } | null>(null);
-
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [checkout, setCheckout] = useState<CheckoutResponse | null>(null);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -102,33 +96,17 @@ export const CartDrawer: React.FC = () => {
     }
   };
 
-  const handleCheckoutClick = async () => {
-    setCheckout(null);
-    setCheckoutError(null);
-    setIsPaymentModalOpen(true);
+  const handleCheckoutClick = () => {
     if (!isAuthenticated) {
-      setCheckoutError('Faça login ou crie sua conta antes de finalizar a compra.');
+      closeCart();
+      navigate('/login');
+      if (isAccessibilityOpen) speakText('Faça login ou crie sua conta antes de finalizar a compra.');
       return;
     }
-
-    setIsCheckingOut(true);
-    try {
-      const response = await apiRequest<CheckoutResponse>('/api/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: items.map((item) => ({ id: item.id, tamanho: item.tamanho, quantidade: item.quantidade })),
-          coupon: appliedCoupon,
-        }),
-      });
-      setCheckout(response);
-      clearCart();
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : 'Não foi possível gerar o pedido.');
-    } finally {
-      setIsCheckingOut(false);
-    }
+    closeCart();
+    navigate('/checkout');
     if (isAccessibilityOpen) {
-      speakText(`Finalização de compra iniciada. Total de R$ ${total.toFixed(2).replace('.', ',')}.`);
+      speakText(`Página de pagamento aberta. Total atual de R$ ${total.toFixed(2).replace('.', ',')}.`);
     }
   };
 
@@ -380,49 +358,6 @@ export const CartDrawer: React.FC = () => {
         )}
       </aside>
 
-      {/* Boleto exclusivamente acadêmico, sem comunicação com instituições financeiras. */}
-      {isPaymentModalOpen && (
-        <div
-          className={styles.paymentModalOverlay}
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setIsPaymentModalOpen(false)}
-        >
-          <div
-            className={styles.paymentModal}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3><FaCode aria-hidden="true" /> Pagamento acadêmico</h3>
-            {isCheckingOut && <p role="status">Gerando pedido e boleto fictício...</p>}
-            {checkoutError && <p role="alert" style={{ color: '#fecaca', fontWeight: 700 }}>{checkoutError}</p>}
-            {checkout && (
-              <>
-                <p role="alert" style={{ fontWeight: 800 }}>
-                  {checkout.academicNotice}
-                </p>
-                <p>Pedido: <strong>{checkout.order.id}</strong></p>
-                <p>Vencimento: <strong>{new Date(checkout.payment.due_at).toLocaleDateString('pt-BR')}</strong></p>
-                <p>Valor: <strong>R$ {(checkout.payment.amount_cents / 100).toFixed(2).replace('.', ',')}</strong></p>
-                <p>Linha digitável simulada:</p>
-                <pre className={styles.codeBox}>{checkout.payment.digitable_line}</pre>
-                <p style={{ fontSize: '0.9rem' }}>
-                  Este documento demonstra o fluxo do sistema e não pode ser pago.
-                </p>
-              </>
-            )}
-
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={styles.closePaymentModalBtn}
-                onClick={() => setIsPaymentModalOpen(false)}
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

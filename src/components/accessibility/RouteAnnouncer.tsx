@@ -8,6 +8,8 @@ const routeTitles: Record<string, string> = {
   '/Trocas': 'Política de Trocas e Devoluções - Tô fiT Moda Fitness',
   '/Sobre': 'Sobre Nós - Quem Somos - Tô fiT Moda Fitness',
   '/categorias': 'Catálogo de Produtos - Tô fiT Moda Fitness',
+  '/checkout': 'Pagamento e Entrega - Tô fiT Moda Fitness',
+  '/admin': 'Painel Administrativo - Tô fiT Moda Fitness',
 };
 
 export const RouteAnnouncer: React.FC = () => {

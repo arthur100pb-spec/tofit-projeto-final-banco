@@ -475,14 +475,15 @@
       border-radius: 10px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
       padding: 8px;
-      min-width: 160px;
+      min-width: 240px;
       z-index: 10001;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      font-family: 'Nunito', sans-serif;
 
       .userNameText {
-        font-size: 0.8rem;
+        font-size: 1rem;
         color: #94a3b8;
         padding: 6px 10px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -494,6 +495,9 @@
         strong {
           color: #ffffff;
           display: block;
+          margin-top: 2px;
+          font-size: 1.05rem;
+          line-height: 1.35;
         }
       }
 
@@ -501,7 +505,7 @@
         background: transparent;
         border: none;
         color: #cbd5e1;
-        font-size: 0.85rem;
+        font-size: 1rem;
         padding: 8px 10px;
         border-radius: 6px;
         text-align: left;

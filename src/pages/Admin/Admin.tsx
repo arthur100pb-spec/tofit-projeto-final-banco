@@ -15,6 +15,8 @@ type Category = { slug: string; name: string };
 type Order = {
   id: string; status: string; total_cents: number; created_at: string;
   customer_name: string; customer_email: string; payment_id: string | null;
+  customer_phone: string | null; delivery_method: string; delivery_estimate: string | null;
+  city: string | null; state: string | null; method: string | null;
   payment_status: string | null; items: Array<{ title: string; size: string; quantity: number }>;
 };
 
@@ -176,8 +178,8 @@ export default function Admin() {
 
       <section className={styles.section} aria-labelledby="orders-title">
         <h2 id="orders-title">Pedidos e pagamentos</h2>
-        {orders.length === 0 ? <p>Nenhum pedido registrado.</p> : <div className={styles.tableWrap}><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Ação</th></tr></thead><tbody>
-          {orders.map((order) => <tr key={order.id}><td><small>{order.id}</small><br />{new Date(order.created_at).toLocaleString('pt-BR')}</td><td>{order.customer_name}<small>{order.customer_email}</small></td><td>{order.items.map((item) => `${item.quantity}x ${item.title} (${item.size})`).join(', ')}</td><td>{money(order.total_cents)}</td><td>{order.payment_status || order.status}</td><td>{order.payment_status === 'pending' && <button onClick={() => void confirmPayment(order)}>Confirmar pagamento</button>}</td></tr>)}
+        {orders.length === 0 ? <p>Nenhum pedido registrado.</p> : <div className={styles.tableWrap}><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Total</th><th>Pagamento</th><th>Ação</th></tr></thead><tbody>
+          {orders.map((order) => <tr key={order.id}><td><small>{order.id}</small><br />{new Date(order.created_at).toLocaleString('pt-BR')}</td><td>{order.customer_name}<small>{order.customer_email}</small><small>{order.customer_phone}</small></td><td>{order.items.map((item) => `${item.quantity}x ${item.title} (${item.size})`).join(', ')}</td><td>{order.delivery_method === 'pickup' ? 'Retirada' : `${order.city || ''}/${order.state || ''}`}<small>{order.delivery_estimate}</small></td><td>{money(order.total_cents)}</td><td>{order.method || 'Não informado'}<small>{order.payment_status || order.status}</small></td><td>{order.payment_status === 'pending' && <button onClick={() => void confirmPayment(order)}>Confirmar pagamento</button>}</td></tr>)}
         </tbody></table></div>}
       </section>
     </main>

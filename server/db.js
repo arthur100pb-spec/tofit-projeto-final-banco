@@ -115,6 +115,17 @@ async function createSchema() {
       shipping_cents INTEGER NOT NULL DEFAULT 0,
       total_cents INTEGER NOT NULL,
       coupon_code TEXT REFERENCES coupons(code),
+      payment_adjustment_cents INTEGER NOT NULL DEFAULT 0,
+      customer_phone TEXT,
+      postal_code TEXT,
+      address_line TEXT,
+      address_number TEXT,
+      address_complement TEXT,
+      neighborhood TEXT,
+      city TEXT,
+      state TEXT,
+      delivery_method TEXT NOT NULL DEFAULT 'delivery',
+      delivery_estimate TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
@@ -138,6 +149,10 @@ async function createSchema() {
       barcode TEXT NOT NULL,
       digitable_line TEXT NOT NULL,
       due_at TIMESTAMPTZ NOT NULL,
+      installment_count INTEGER NOT NULL DEFAULT 1,
+      fee_cents INTEGER NOT NULL DEFAULT 0,
+      pix_code TEXT,
+      card_last4 TEXT,
       paid_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
@@ -150,6 +165,22 @@ async function createSchema() {
     );
     CREATE INDEX IF NOT EXISTS auth_attempts_lookup_idx
       ON auth_attempts(identifier_hash, created_at DESC);
+
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_adjustment_cents INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_phone TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS postal_code TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS address_line TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS address_number TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS address_complement TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS neighborhood TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS city TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS state TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_method TEXT NOT NULL DEFAULT 'delivery';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_estimate TEXT;
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS installment_count INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS fee_cents INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS pix_code TEXT;
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS card_last4 TEXT;
   `);
 
   await seedCatalog(db);

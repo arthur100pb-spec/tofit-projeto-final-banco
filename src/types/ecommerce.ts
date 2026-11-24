@@ -48,10 +48,24 @@ export interface SimulatedPayment {
   barcode: string;
   digitable_line: string;
   due_at: string;
+  method: 'pix_simulado' | 'cartao_simulado' | 'boleto_simulado';
+  installment_count: number;
+  fee_cents: number;
+  pix_code?: string | null;
+  card_last4?: string | null;
 }
 
 export interface CheckoutResponse {
-  order: { id: string; status: string; totalCents: number };
+  order: {
+    id: string;
+    status: string;
+    subtotalCents: number;
+    discountCents: number;
+    shippingCents: number;
+    paymentAdjustmentCents: number;
+    totalCents: number;
+    deliveryEstimate: string;
+  };
   payment: SimulatedPayment;
   academicNotice: string;
 }

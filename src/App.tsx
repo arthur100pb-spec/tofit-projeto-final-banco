@@ -19,6 +19,7 @@ import { CartDrawer } from './components/cart/CartDrawer';
 import { FavoritesDrawer } from './components/favorites/FavoritesDrawer';
 import { CatalogProvider } from './context/CatalogContext';
 import Admin from './pages/Admin/Admin';
+import Checkout from './pages/Checkout/Checkout';
 
 export function App() {
   return (
@@ -48,6 +49,7 @@ export function App() {
                 <Route path="/categorias/:categoria" element={<Categorias />} />
                 <Route path="/categorias/:linha/:categoria" element={<Categorias />} />
                 <Route path="/admin" element={<Admin />} />
+                <Route path="/checkout" element={<Checkout />} />
               </Routes>
               <Footer />
 
