@@ -20,6 +20,7 @@ class SpeechSynthesisService {
   private isSpeakingInternal = false;
   private isPausedInternal = false;
   private keepAliveTimer: number | null = null;
+  private playbackId = 0;
 
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -107,6 +108,7 @@ class SpeechSynthesisService {
 
     // Para qualquer fala anterior
     this.stop();
+    const playbackId = ++this.playbackId;
 
     const chunks = this.splitTextIntoChunks(text);
     if (chunks.length === 0) return;
@@ -121,6 +123,8 @@ class SpeechSynthesisService {
     let currentChunkIndex = 0;
 
     const playNextChunk = () => {
+      if (playbackId !== this.playbackId) return;
+
       if (!this.synth || !this.isSpeakingInternal) {
         this.cleanup();
         return;
@@ -151,11 +155,13 @@ class SpeechSynthesisService {
       }
 
       utterance.onend = () => {
+        if (playbackId !== this.playbackId) return;
         currentChunkIndex++;
-        playNextChunk();
+        window.setTimeout(playNextChunk, 50);
       };
 
       utterance.onerror = (e) => {
+        if (playbackId !== this.playbackId) return;
         // Se foi cancelado intencionalmente, não é erro crítico
         if (e.error === 'canceled' || e.error === 'interrupted') {
           this.cleanup();
@@ -187,6 +193,7 @@ class SpeechSynthesisService {
   }
 
   public stop(): void {
+    this.playbackId++;
     if (this.synth) {
       this.synth.cancel();
     }
