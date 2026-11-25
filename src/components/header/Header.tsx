@@ -243,7 +243,7 @@ export function Header() {
             </li>
 
             <li>
-              <Link to="/Trocas" onClick={closeMobileMenu} title="Trocas e Devoluções">
+              <Link to="/Trocas#trocas-devolucoes" onClick={closeMobileMenu} title="Trocas e Devoluções">
                 Trocas e Devoluções
               </Link>
             </li>

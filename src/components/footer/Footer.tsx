@@ -101,7 +101,7 @@ export const Footer: React.FC = () => {
           <h3 className={styles.tituloColuna}>Políticas da Loja</h3>
           <ul className={styles.listaLinks}>
             <li>
-              <Link to="/Trocas" title="Política de Trocas e Devoluções">
+              <Link to="/Trocas#trocas-devolucoes" title="Política de Trocas e Devoluções">
                 Trocas e Devoluções
               </Link>
             </li>

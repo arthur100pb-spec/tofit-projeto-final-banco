@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import styles from './trocas.module.scss';
 
@@ -7,6 +9,21 @@ const fadeInUp = {
 };
 
 export default function Trocas() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    const id = hash.replace('#', '') || 'trocas-devolucoes';
+    const timer = window.setTimeout(() => {
+      const section = document.getElementById(id);
+      if (!section) return;
+      const details = section.querySelector('details');
+      if (details) details.open = true;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
+
   return (
     <motion.main 
       id="main-content"
@@ -25,6 +42,7 @@ export default function Trocas() {
 
       <section aria-label="Seções detalhadas de troca por categoria">
         <motion.article 
+          id="trocas-devolucoes"
           className={styles.card}
           variants={fadeInUp}
           whileHover={{ scale: 1.01 }}
