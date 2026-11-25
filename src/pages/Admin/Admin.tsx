@@ -23,10 +23,17 @@ type Order = {
 const emptyForm = {
   id: '', sku: '', title: '', description: '', categorySlug: '', categoryName: '',
   line: 'slim' as 'slim' | 'plus', price: '', oldPrice: '', imageUrl: '', active: true,
-  variants: 'P|Preto|10',
+  variants: 'P|Preto|10\nM|Preto|10\nG|Preto|10\nGG|Preto|10',
 };
 
 const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const sizeOrder = ['PP', 'P', 'M', 'G', 'GG', 'XGG', 'ÚNICO'];
+const sortVariants = (a: Variant, b: Variant) => {
+  const aIndex = sizeOrder.indexOf(a.size.toUpperCase());
+  const bIndex = sizeOrder.indexOf(b.size.toUpperCase());
+  return (aIndex < 0 ? sizeOrder.length : aIndex) - (bIndex < 0 ? sizeOrder.length : bIndex)
+    || a.size.localeCompare(b.size, 'pt-BR');
+};
 
 export default function Admin() {
   const { user, isLoading } = useAuth();
@@ -67,7 +74,7 @@ export default function Admin() {
       price: (product.price_cents / 100).toFixed(2),
       oldPrice: product.old_price_cents ? (product.old_price_cents / 100).toFixed(2) : '',
       imageUrl: product.image_url, active: product.active,
-      variants: product.variants.map((v) => `${v.size}|${v.color}|${v.stock}`).join('\n'),
+      variants: [...product.variants].sort(sortVariants).map((v) => `${v.size}|${v.color}|${v.stock}`).join('\n'),
     });
     document.getElementById('admin-product-form')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -79,7 +86,7 @@ export default function Admin() {
       const variants = form.variants.split('\n').filter(Boolean).map((line) => {
         const [size, color, stock] = line.split('|').map((value) => value.trim());
         return { size, color, stock: Number(stock) };
-      });
+      }).sort(sortVariants);
       const body = {
         id: form.id.trim(), sku: form.sku.trim(), title: form.title.trim(),
         description: form.description.trim(), categorySlug: form.categorySlug.trim().toLowerCase(),

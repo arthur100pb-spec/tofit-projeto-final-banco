@@ -34,7 +34,7 @@ export const Footer: React.FC = () => {
             <span className={styles.tituloRedes}>Siga a Tô fiT nas redes sociais</span>
             <div className={styles.iconesRedes}>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/tofitmcz/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialLink}
@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
               </a>
 
               <a
-                href="https://tiktok.com"
+                href="https://www.tiktok.com/@tofitmcz?_r=1&_t=ZS-9BgfUX66m9A"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialLink}
@@ -106,12 +106,12 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
-              <Link to="/Trocas" title="Termos e Prazos de Envio">
+              <Link to="/Trocas#prazos-entregas" title="Termos e Prazos de Envio">
                 Prazos e Entregas
               </Link>
             </li>
             <li>
-              <Link to="/Trocas" title="Termos de Privacidade e Segurança">
+              <Link to="/Trocas#privacidade-seguranca" title="Termos de Privacidade e Segurança">
                 Privacidade e Segurança
               </Link>
             </li>

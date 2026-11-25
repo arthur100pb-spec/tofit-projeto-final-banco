@@ -46,9 +46,20 @@ export default function Checkout() {
   const deliveryEstimate = useMemo(() => {
     if (deliveryMethod === 'pickup') return 'Retirada disponível em até 1 dia útil';
     if (form.cep.replace(/\D/g, '').length !== 8) return 'Informe o CEP para calcular o prazo';
-    const days = 3 + Number(form.cep.replace(/\D/g, '').slice(-1)) % 5;
-    return `Entrega simulada em ${days} a ${days + 2} dias úteis`;
-  }, [deliveryMethod, form.cep]);
+    const uf = form.state.trim().toUpperCase();
+    const north = ['AC', 'AP', 'AM', 'PA', 'RO', 'RR', 'TO'];
+    const northeast = ['AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE'];
+    const centerWest = ['DF', 'GO', 'MT', 'MS'];
+    const southeast = ['ES', 'MG', 'RJ', 'SP'];
+    const south = ['PR', 'RS', 'SC'];
+    const range = uf === 'AL' ? [2, 4]
+      : northeast.includes(uf) ? [3, 6]
+        : southeast.includes(uf) || south.includes(uf) ? [5, 8]
+          : centerWest.includes(uf) ? [6, 9]
+            : north.includes(uf) ? [8, 12]
+              : [5, 10];
+    return `Entrega simulada para ${uf || 'a região informada'} em ${range[0]} a ${range[1]} dias úteis`;
+  }, [deliveryMethod, form.cep, form.state]);
 
   useEffect(() => {
     if (!user) return;

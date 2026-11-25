@@ -19,6 +19,13 @@ type CatalogContextValue = { produtos: ProdutoItem[]; refresh: () => Promise<voi
 const CatalogContext = createContext<CatalogContextValue | null>(null);
 
 const moeda = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const sizeOrder = ['PP', 'P', 'M', 'G', 'GG', 'XGG', 'ÚNICO'];
+const sortSizes = (a: string, b: string) => {
+  const aIndex = sizeOrder.indexOf(a.toUpperCase());
+  const bIndex = sizeOrder.indexOf(b.toUpperCase());
+  return (aIndex < 0 ? sizeOrder.length : aIndex) - (bIndex < 0 ? sizeOrder.length : bIndex)
+    || a.localeCompare(b, 'pt-BR');
+};
 
 function mapProduct(product: ApiProduct): ProdutoItem {
   const variants = product.variants.filter((variant) => variant.stock > 0);
@@ -39,7 +46,7 @@ function mapProduct(product: ApiProduct): ProdutoItem {
     descontoPix: '-10% OFF PIX',
     imagem: product.image_url,
     cores: [...new Set(variants.map((variant) => variant.color))],
-    tamanhos: [...new Set(variants.map((variant) => variant.size))],
+    tamanhos: [...new Set(variants.map((variant) => variant.size))].sort(sortSizes),
     compressao: 'Média',
     emEstoque: variants.length > 0,
   };

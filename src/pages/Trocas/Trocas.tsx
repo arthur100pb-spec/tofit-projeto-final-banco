@@ -55,6 +55,35 @@ export default function Trocas() {
           </details>
         </motion.article>
 
+        <motion.article
+          id="prazos-entregas"
+          className={styles.card}
+          variants={fadeInUp}
+          whileHover={{ scale: 1.01 }}
+        >
+          <details open>
+            <summary><h2>Prazos e Entregas</h2></summary>
+            <p><strong>Simulação acadêmica:</strong> o prazo é calculado no checkout conforme CEP e UF. Alagoas: 2 a 4 dias úteis; Nordeste: 3 a 6; Sul e Sudeste: 5 a 8; Centro-Oeste: 6 a 9; Norte: 8 a 12.</p>
+            <p><strong>Retirada na loja:</strong> disponível em até 1 dia útil após a confirmação fictícia do pedido. Finais de semana, feriados e áreas de difícil acesso podem ampliar o prazo.</p>
+            <p><strong>Acompanhamento:</strong> o pedido e a previsão ficam registrados na conta. Os pagamentos e códigos de rastreio deste projeto são apenas demonstrativos.</p>
+          </details>
+        </motion.article>
+
+        <motion.article
+          id="privacidade-seguranca"
+          className={styles.card}
+          variants={fadeInUp}
+          whileHover={{ scale: 1.01 }}
+        >
+          <details>
+            <summary><h2>Privacidade, LGPD e Segurança</h2></summary>
+            <p><strong>Dados tratados:</strong> nome, e-mail, telefone, endereço e histórico do pedido são usados para cadastro, login, atendimento e simulação da compra, conforme a LGPD.</p>
+            <p><strong>Finalidade e compartilhamento:</strong> os dados ficam no banco PostgreSQL hospedado na Neon e são processados pela aplicação hospedada na Vercel. Não são vendidos. O usuário pode solicitar acesso, correção ou exclusão pelo e-mail de atendimento.</p>
+            <p><strong>Proteção:</strong> conexão HTTPS, senhas com hash, autenticação por cookie seguro, consultas SQL parametrizadas e limite de tentativas ajudam a proteger o sistema. Dados completos de cartão não são armazenados e nenhum pagamento é real.</p>
+            <p><strong>Responsabilidade:</strong> use uma senha exclusiva e não informe dados financeiros reais. Por ser um projeto acadêmico, integrações de entrega e pagamento são simulações.</p>
+          </details>
+        </motion.article>
+
         <motion.section 
           className={styles.contactSupport}
           variants={fadeInUp}

@@ -175,7 +175,10 @@ app.get('/api/products', async (_req, res) => {
   const result = await getPool().query(`
     SELECT p.id,p.sku,p.title,p.description,p.category_slug,p.line,p.price_cents,
       p.old_price_cents,p.image_url,p.active,
-      COALESCE(JSON_AGG(JSON_BUILD_OBJECT('size',v.size,'color',v.color,'stock',v.stock))
+      COALESCE(JSON_AGG(JSON_BUILD_OBJECT('size',v.size,'color',v.color,'stock',v.stock)
+        ORDER BY CASE UPPER(v.size)
+          WHEN 'PP' THEN 1 WHEN 'P' THEN 2 WHEN 'M' THEN 3 WHEN 'G' THEN 4
+          WHEN 'GG' THEN 5 WHEN 'XGG' THEN 6 WHEN 'ÚNICO' THEN 7 ELSE 8 END, v.size)
         FILTER (WHERE v.id IS NOT NULL),'[]') AS variants
     FROM products p LEFT JOIN product_variants v ON v.product_id=p.id
     WHERE p.active=TRUE GROUP BY p.id ORDER BY p.created_at
@@ -250,7 +253,10 @@ app.get('/api/admin/products', requireAuth, requireAdmin, async (_req, res) => {
   const result = await getPool().query(`
     SELECT p.*,c.name AS category_name,
       COALESCE(JSON_AGG(JSON_BUILD_OBJECT('size',v.size,'color',v.color,'stock',v.stock)
-        ORDER BY v.size) FILTER (WHERE v.id IS NOT NULL),'[]') AS variants
+        ORDER BY CASE UPPER(v.size)
+          WHEN 'PP' THEN 1 WHEN 'P' THEN 2 WHEN 'M' THEN 3 WHEN 'G' THEN 4
+          WHEN 'GG' THEN 5 WHEN 'XGG' THEN 6 WHEN 'ÚNICO' THEN 7 ELSE 8 END, v.size)
+        FILTER (WHERE v.id IS NOT NULL),'[]') AS variants
     FROM products p JOIN categories c ON c.slug=p.category_slug
     LEFT JOIN product_variants v ON v.product_id=p.id
     GROUP BY p.id,c.name ORDER BY p.created_at`);

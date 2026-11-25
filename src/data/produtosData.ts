@@ -28,14 +28,13 @@ export interface CategoriaHome {
   alt: string;
 }
 
-// Categorias da loja (prontas para inclusão futura de fotos pelo cliente)
 export const categoriasHomeData: CategoriaHome[] = [
   {
     id: 'cat-leggings',
     nome: 'LEGGINGS',
     slug: 'legging',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612528/c68gasriq56lhlvbnvfp.png',
     alt: 'Categoria Leggings',
   },
   {
@@ -43,7 +42,7 @@ export const categoriasHomeData: CategoriaHome[] = [
     nome: 'TOPS',
     slug: 'top',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612514/qvfvvqqr4wdu1t75tzmi.png',
     alt: 'Categoria Tops',
   },
   {
@@ -51,7 +50,7 @@ export const categoriasHomeData: CategoriaHome[] = [
     nome: 'SHORTS E BERMUDAS',
     slug: 'short',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612514/kb3wab5lqgdgoyl9ce6k.png',
     alt: 'Categoria Shorts e Bermudas',
   },
   {
@@ -59,7 +58,7 @@ export const categoriasHomeData: CategoriaHome[] = [
     nome: 'MACACÕES E MACAQUINHOS',
     slug: 'macaquinho',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612514/pxrqhwc19vgu9us6qt7x.png',
     alt: 'Categoria Macacões e Macaquinhos',
   },
   {
@@ -67,7 +66,7 @@ export const categoriasHomeData: CategoriaHome[] = [
     nome: 'BLUSAS E CAMISETAS',
     slug: 'blusa',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612528/tc8v0obynlgkzc9txtd8.png',
     alt: 'Categoria Blusas e Camisetas',
   },
   {
@@ -75,7 +74,7 @@ export const categoriasHomeData: CategoriaHome[] = [
     nome: 'CONJUNTOS',
     slug: 'conjunto-de-calca',
     linhaDefault: 'slim',
-    imagem: '',
+    imagem: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795612514/al8q8pdrtqssfgqesjye.png',
     alt: 'Categoria Conjuntos',
   },
 ];
