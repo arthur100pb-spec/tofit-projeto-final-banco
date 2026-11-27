@@ -190,7 +190,7 @@ async function seedCatalog(db) {
   const categories = [
     ['top', 'Top'],
     ['macaquinho', 'Macaquinho'],
-    ['conjunto-de-blusa', 'Conjunto de blusa'],
+    ['conjunto-de-short', 'Conjunto de short'],
   ];
   for (const [slug, name] of categories) {
     await db.query(
@@ -203,7 +203,7 @@ async function seedCatalog(db) {
   const products = [
     ['top-tube', 'TB5726', 'Top Tube - Coleção MOOD', 'Top Tube Fitness com decote reto - Tô fiT Azul Petróleo', 'top', 'slim', 6590, 7990, 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795108744/fw2qrcrotjcijkonemun.png', ['P', 'M', 'G', 'GG'], 'Azul Petróleo'],
     ['macaquinho-eve', 'MC8910', 'Macaquinho EVE', 'Macaquinho fitness curto feminino modelo EVE na cor preta com alças anatômicas', 'macaquinho', 'slim', 16990, 19990, 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795108940/j1rdcmjyxkvfwhxepjv8.png', ['P', 'M', 'G', 'GG'], 'Preto'],
-    ['conjuntinho-plus', 'CJ4432', 'Conjuntinho PLUS', 'Conjunto fitness feminino Plus Size com top e bermuda de cós anatômico', 'conjunto-de-blusa', 'plus', 17590, 21000, 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795108686/qkeybygqpkltzd921brg.png', ['Único'], 'Preto'],
+    ['conjuntinho-plus', 'CJ4432', 'Conjunto de Short Plus Size', 'Conjunto fitness feminino Plus Size com top e short de cós anatômico', 'conjunto-de-short', 'plus', 17590, 21000, 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795108686/qkeybygqpkltzd921brg.png', ['Único'], 'Preto'],
   ];
 
   for (const product of products) {
@@ -226,6 +226,12 @@ async function seedCatalog(db) {
       );
     }
   }
+
+  await db.query(`
+    DELETE FROM categories
+    WHERE slug='conjunto-de-blusa'
+      AND NOT EXISTS (SELECT 1 FROM products WHERE category_slug='conjunto-de-blusa')
+  `);
 
   await db.query(`
     INSERT INTO coupons(code, discount_percent) VALUES ('PRIMEIRA10', 10), ('TOFIT15', 15)

@@ -167,7 +167,7 @@ export const Footer: React.FC = () => {
               <FaPix className={styles.pagamentoIconPix} aria-hidden="true" />
               <div className={styles.pagamentoTexto}>
                 <strong>Pix</strong>
-                <span className={styles.tagDesconto}>10% OFF</span>
+                <span className={styles.tagDesconto}>5% OFF</span>
               </div>
             </div>
 
@@ -175,7 +175,7 @@ export const Footer: React.FC = () => {
               <FaCreditCard className={styles.pagamentoIconCard} aria-hidden="true" />
               <div className={styles.pagamentoTexto}>
                 <strong>Cartão de Crédito</strong>
-                <span>Até 12x sem juros</span>
+                <span>1x a 3x sem juros; 4x a 12x com acréscimo simulado</span>
               </div>
             </div>
           </div>

@@ -22,7 +22,7 @@ const categoriasMenu = [
   { label: 'Top', slug: 'Top' },
   { label: 'Short', slug: 'Short' },
   { label: 'Conjunto de Calça', slug: 'Conjunto De Calça' },
-  { label: 'Conjunto de blusa', slug: 'Conjunto De Blusa'},
+  { label: 'Conjunto de short', slug: 'Conjunto De Short'},
   { label: 'Macaquinho', slug: 'Macaquinho' },
   { label: 'Macacão', slug: 'Macacão' },
 ];
@@ -90,7 +90,7 @@ export function Header() {
   };
 
   return (
-    <>
+    <div className={styles.stickyShell}>
       <aside className={styles.divspan} aria-label="Aviso promocional da Tô fiT">
         <span>10% OFF na primeira compra | Use o cupom: <strong>PRIMEIRA10</strong></span>
       </aside>
@@ -243,8 +243,8 @@ export function Header() {
             </li>
 
             <li>
-              <Link to="/Trocas#trocas-devolucoes" onClick={closeMobileMenu} title="Trocas e Devoluções">
-                Trocas e Devoluções
+              <Link to="/Trocas#trocas-devolucoes" onClick={closeMobileMenu} title="Políticas da Loja">
+                Políticas da Loja
               </Link>
             </li>
             <li>
@@ -385,6 +385,6 @@ export function Header() {
           </button>
         </div>
       </header>
-    </>
+    </div>
   );
 }

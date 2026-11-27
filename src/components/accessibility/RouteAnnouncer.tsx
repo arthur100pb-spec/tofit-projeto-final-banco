@@ -5,7 +5,7 @@ import { useVoiceReader } from '../../context/VoiceReaderContext';
 const routeTitles: Record<string, string> = {
   '/': 'Página Inicial - Tô fiT Moda Fitness',
   '/login': 'Entrar ou Cadastrar - Tô fiT Moda Fitness',
-  '/Trocas': 'Política de Trocas e Devoluções - Tô fiT Moda Fitness',
+  '/Trocas': 'Políticas da Loja - Tô fiT Moda Fitness',
   '/Sobre': 'Sobre Nós - Quem Somos - Tô fiT Moda Fitness',
   '/categorias': 'Catálogo de Produtos - Tô fiT Moda Fitness',
   '/checkout': 'Pagamento e Entrega - Tô fiT Moda Fitness',

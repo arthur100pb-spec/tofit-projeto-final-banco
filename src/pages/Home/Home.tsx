@@ -19,9 +19,9 @@ import { useCatalog } from '../../context/CatalogContext';
 
 const bannersData = [
   {
-    url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1793650049/aaarbvo6ojooqr6tatjo.png',
-    titulo: 'Nova Coleção Fitness Tô fiT',
-    alt: 'Banner promocional Tô fiT: Nova coleção de Blusa',
+    url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795748454/kksoxgfgzmw3uo3myqvo.png',
+    titulo: 'Coleção Fitness Tô fiT',
+    alt: 'Banner promocional da coleção fitness Tô fiT',
   },
   {
     url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1793650244/atid3kexf24jzwihzohf.png',

@@ -1,5 +1,12 @@
 @use '../../assets/global.scss' as *;
 
+.stickyShell {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
 .divspan {
   background-color: #ffffff;
   display: flex;
@@ -19,9 +26,7 @@
 }
 
 .cabeçalho {
-  position: sticky; 
-  top: 0;
-  left: 0;
+  position: relative;
   width: 100%;
   z-index: 1000;
   box-sizing: border-box;

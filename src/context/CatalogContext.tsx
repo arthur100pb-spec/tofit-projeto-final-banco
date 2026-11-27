@@ -30,7 +30,7 @@ const sortSizes = (a: string, b: string) => {
 function mapProduct(product: ApiProduct): ProdutoItem {
   const variants = product.variants.filter((variant) => variant.stock > 0);
   const precoNum = product.price_cents / 100;
-  const parcelas = Math.min(6, Math.max(1, Math.ceil(precoNum / 60)));
+  const parcelas = Math.min(3, Math.max(1, Math.ceil(precoNum / 60)));
   return {
     id: product.id,
     sku: product.sku,
@@ -43,7 +43,7 @@ function mapProduct(product: ApiProduct): ProdutoItem {
     precoAntigo: product.old_price_cents ? moeda(product.old_price_cents) : undefined,
     precoNum,
     parcelamento: `${parcelas}x de ${moeda(Math.round(product.price_cents / parcelas))} sem juros`,
-    descontoPix: '-10% OFF PIX',
+    descontoPix: '-5% OFF PIX',
     imagem: product.image_url,
     cores: [...new Set(variants.map((variant) => variant.color))],
     tamanhos: [...new Set(variants.map((variant) => variant.size))].sort(sortSizes),

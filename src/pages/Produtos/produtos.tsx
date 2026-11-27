@@ -35,7 +35,7 @@ export function Produtos() {
     precoAtual: itemCatalogo.preco,
     precoAntigo: itemCatalogo.precoAntigo,
     precoNum: itemCatalogo.precoNum,
-    descontoPix: itemCatalogo.descontoPix || '-10% OFF PIX',
+    descontoPix: itemCatalogo.descontoPix || '-5% OFF PIX',
     parcelamento: itemCatalogo.parcelamento,
     imagemCor: itemCatalogo.imagem,
     cores: itemCatalogo.cores,
@@ -276,7 +276,7 @@ export function Produtos() {
           </div>
           <div className={styles.beneficioItem}>
             <FaCreditCard aria-hidden="true" />
-            <span>Parcelamento em até <strong>6x sem juros</strong> no cartão</span>
+            <span><strong>1x a 3x sem juros</strong>; de 4x a 12x com acréscimo simulado</span>
           </div>
         </footer>
       </section>

@@ -34,7 +34,7 @@ export default function Trocas() {
       variants={fadeInUp}
     >
       <motion.header className={styles.header} variants={fadeInUp}>
-        <h1>Política de Trocas e Devoluções</h1>
+        <h1>Políticas da Loja</h1>
         <p className={styles.intro}>
           Olá, maravilhosas! A transparência com vocês é um dos nossos maiores pilares. Reunimos aqui os pontos essenciais da nossa política de trocas e devoluções: sempre em conformidade com o Código de Defesa do Consumidor para garantir a sua total tranquilidade.
         </p>
