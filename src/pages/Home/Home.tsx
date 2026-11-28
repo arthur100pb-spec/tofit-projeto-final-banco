@@ -19,14 +19,14 @@ import { useCatalog } from '../../context/CatalogContext';
 
 const bannersData = [
   {
+    url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1793650049/aaarbvo6ojooqr6tatjo.png',
+    titulo: 'Black Friday Tô fiT',
+    alt: 'Banner promocional Black Friday Tô fiT com 50% de desconto em peças selecionadas nos dias 24, 25 e 26 de novembro.',
+  },
+  {
     url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1795748454/kksoxgfgzmw3uo3myqvo.png',
     titulo: 'Coleção Fitness Tô fiT',
     alt: 'Banner promocional da coleção fitness Tô fiT',
-  },
-  {
-    url: 'https://res.cloudinary.com/cguwf6ce/image/upload/v1793650244/atid3kexf24jzwihzohf.png',
-    titulo: 'Moda Fitness Inclusiva - Do Slim ao Plus Size',
-    alt: 'Banner promocional Tô fiT: Moda fitness inclusiva feminina valorizando todos os corpos, com modelos anatômicos do tamanho Slim ao Plus Size.',
   },
 ];
 
